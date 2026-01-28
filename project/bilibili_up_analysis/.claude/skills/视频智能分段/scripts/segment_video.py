@@ -100,6 +100,17 @@ def parse_timestamp(timestamp_str):
         pass
     return 0
 
+def format_timestamp(total_seconds):
+    try:
+        total_seconds = int(total_seconds)
+    except Exception:
+        total_seconds = 0
+    if total_seconds < 0:
+        total_seconds = 0
+    minutes = total_seconds // 60
+    seconds = total_seconds % 60
+    return f"{minutes:02d}:{seconds:02d}"
+
 async def get_video_play_url(bvid):
     """获取视频播放 URL"""
     try:
@@ -209,7 +220,8 @@ def segment_video_with_ai(client, video_data, context_text):
       "start_time": "MM:SS",
       "end_time": "MM:SS",
       "summary": "本章节的详细内容摘要（50字左右）",
-      "key_quote": "本章节最精彩的一句原话（金句）"
+      "key_quote": "本章节最精彩的一句原话（金句）",
+      "key_quote_time": "MM:SS"
     }
   ]
 }
@@ -219,6 +231,7 @@ def segment_video_with_ai(client, video_data, context_text):
 2. **分段依据**：根据话题转换、逻辑递进进行分段。
 3. **时间戳**：根据字幕中的时间信息推断准确的开始和结束时间。
 4. **覆盖全片**：分段应覆盖视频的主要内容。
+5. **金句时间**：key_quote_time 为 key_quote 对应的时间点，必须落在 start_time~end_time 范围内；优先使用字幕中最接近该句子的时间标记。
 """
 
     user_prompt = f"""
@@ -316,19 +329,40 @@ async def process_video(client, video_item, output_dir=None):
         # 尝试使用 ffmpeg 截图
         if video_url:
             start_time_str = seg.get('start_time', '00:00')
-            seconds = parse_timestamp(start_time_str)
+            key_quote_time_str = seg.get('key_quote_time') or seg.get('key_time') or ''
+            if isinstance(key_quote_time_str, str):
+                key_quote_time_str = key_quote_time_str.strip().strip('[]()')
+            if key_quote_time_str:
+                screenshot_seconds = parse_timestamp(key_quote_time_str)
+                segment_start_seconds = parse_timestamp(start_time_str)
+                end_time_str = seg.get('end_time', '')
+                segment_end_seconds = parse_timestamp(end_time_str) if end_time_str else 0
+                if segment_end_seconds > 0:
+                    lo = segment_start_seconds
+                    hi = max(segment_start_seconds, segment_end_seconds - 1)
+                    if screenshot_seconds < lo:
+                        screenshot_seconds = lo
+                    elif screenshot_seconds > hi:
+                        screenshot_seconds = hi
+                key_quote_time_str = format_timestamp(screenshot_seconds)
+                seg_data['key_quote_time'] = key_quote_time_str
+                screenshot_time_str = key_quote_time_str
+            else:
+                screenshot_time_str = start_time_str
+
+            seconds = parse_timestamp(screenshot_time_str)
             # 加上一点偏移量，避免正好卡在转场黑屏，比如 +2秒
             capture_time = seconds + 2
             
             # 文件名: [视频标题][时间点].jpg
-            time_slug = re.sub(r'[^0-9A-Za-z_-]', '_', start_time_str.replace(':', '-'))
+            time_slug = re.sub(r'[^0-9A-Za-z_-]', '_', screenshot_time_str.replace(':', '-'))
             filename = f"{bvid}_{idx:03d}_{time_slug}.jpg"
             output_path = os.path.join(screenshots_dir, filename)
             
             # 相对路径 (用于 JSON) - 相对于输出目录
             rel_path = f"screenshots/{filename}"
             
-            print(f"    正在截图: {start_time_str} -> {output_path} ...")
+            print(f"    正在截图: {screenshot_time_str} -> {output_path} ...")
             if capture_screenshot(video_url, capture_time, output_path):
                 seg_data['screenshot'] = rel_path
                 print("      [√] 截图成功")

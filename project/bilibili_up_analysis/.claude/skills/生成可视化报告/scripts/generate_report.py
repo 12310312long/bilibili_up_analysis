@@ -83,6 +83,8 @@ def generate_report(input_file, template_dir, output_dir):
                         seg['content'] = seg.get('summary', '')
                     if 'key_point' not in seg:
                         seg['key_point'] = seg.get('key_quote', '')
+                    if 'key_quote_time' not in seg:
+                        seg['key_quote_time'] = seg.get('key_time', '')
                     # screenshot 已经是相对路径了，但在 html 中需要正确引用
                     # 假设 html 和 screenshots 文件夹的关系
                     # report.html 在 resources/

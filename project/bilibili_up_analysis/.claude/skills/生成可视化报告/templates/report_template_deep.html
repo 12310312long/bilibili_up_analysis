@@ -114,8 +114,10 @@
                         <p style="font-size: 14px; color: #666; line-height: 1.6;">{{ seg.content }}</p>
                         {% endif %}
                         
-                        {% if seg.key_point %}
-                        <!-- 删除 热评/看点 -->
+                        {% if seg.key_quote %}
+                        <p style="margin: 10px 0 0 0; font-size: 13px; color: #444; line-height: 1.6;">
+                            <strong>{% if seg.key_quote_time %}（{{ seg.key_quote_time }}）{% endif %}:</strong> {{ seg.key_quote }}
+                        </p>
                         {% endif %}
 
                         {% if seg.screenshot %}
