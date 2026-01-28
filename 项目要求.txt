@@ -1,0 +1,178 @@
+你的想法很棒！结合B站视频分析与vibeCoding的skills机制，可以设计出一个清晰、高效、可维护的项目。
+
+以下是根据你的目标和图中skills的“三层结构”制定的任务计划表，帮助你一步步实现这个项目。
+
+🗂️ 项目：基于B站UP主视频的分析与可视化生成系统
+
+核心思路​
+
+将整个项目拆解为多个skills，每个skill对应一个功能模块。每个skill都遵循 元数据→ 指令→ 资源三层结构，分别对应：功能定义、具体代码/逻辑、所需数据/模板。
+
+好处​
+
+降低提示复杂度与token消耗
+
+每个模块可独立开发、测试和复用
+
+结构清晰，类似“带目录的说明书”
+
+📋 任务计划表
+✅ 第一阶段：研究与准备
+
+目标：理解B站API、定义项目skills结构。
+
+研究B站API获取视频信息​
+
+调研B站开放API或第三方库（如bilibili-api）
+
+确定如何获取UP主视频列表、视频详情、字幕、评论等
+
+整理API调用限制与认证方式
+
+设计项目skills目录结构​
+
+创建项目根目录：project/bilibili_up_analysis/
+
+按照skills规范创建子目录：
+
+复制
+project/
+├── .claude/skills/                     # skills存放目录
+│   ├── b站视频爬取/
+│   │   ├── SKILL.md                    # 元数据 + 指令
+│   │   └── scripts/fetch_videos.py     # 可执行脚本
+│   ├── 视频数据分析/
+│   │   ├── SKILL.md
+│   │   └── scripts/analyze.py
+│   ├── 生成可视化报告/
+│   │   ├── SKILL.md
+│   │   ├── templates/report_template.html
+│   │   └── scripts/generate_report.py
+│   └── ...
+└── main.py                              # 项目主入口
+✅ 第二阶段：编写skills
+
+目标：按三层结构为每个功能编写skill。
+
+1. Skill：B站视频爬取​
+
+元数据（SKILL.md开头部分）：
+
+yaml
+复制
+name: b站视频爬取
+description: 根据UP主ID爬取其视频列表、基本信息、字幕等
+author: [你的名字]
+version: 1.0
+dependencies: [bilibili-api, pandas]
+
+指令（SKILL.md正文）：
+
+输入：UP主ID、获取视频数量（可选）
+
+输出：结构化数据（JSON/CSV），包含视频标题、BV号、发布时间、播放量、字幕文件等
+
+步骤：
+
+调用API获取视频列表
+
+循环获取每个视频的详情与字幕
+
+保存数据到 resources/video_data.json
+
+资源：
+
+scripts/fetch_videos.py：执行爬取的代码
+
+resources/：存放爬取的数据
+
+2. Skill：视频数据分析​
+
+元数据：定义分析任务（如关键词提取、播放趋势、情感分析等）。
+
+指令：
+
+输入：上一步生成的 video_data.json
+
+输出：分析结果（如高频词云、播放量趋势图、情感分布）
+
+步骤：
+
+加载数据
+
+文本清洗（字幕合并、去除停用词）
+
+统计与可视化预处理
+
+资源：
+
+scripts/analyze.py
+
+references/stopwords.txt（停用词表）
+
+3. Skill：生成可视化报告​
+
+元数据：定义报告类型（图片/网页）。
+
+指令：
+
+输入：分析结果
+
+输出：HTML网页或图片（如使用 matplotlib+ Jinja2生成）
+
+步骤：
+
+读取分析结果
+
+填入模板（templates/report_template.html）
+
+渲染并保存
+
+资源：
+
+templates/report_template.html
+
+scripts/generate_report.py
+
+✅ 第三阶段：整合与测试
+
+编写主程序（main.py）
+
+按顺序调用上述skills：
+
+python
+下载
+复制
+1. 调用 “b站视频爬取” skill  
+2. 调用 “视频数据分析” skill  
+3. 调用 “生成可视化报告” skill
+
+添加用户输入接口（指定UP主、数量等）。
+
+测试与调试​
+
+选择一个UP主ID进行全流程测试
+
+检查数据爬取完整性、分析准确性、报告生成效果
+
+优化与扩展​
+
+添加更多分析维度（如评论情感分析、视频类型分类）
+
+设计更美观的报告模板
+
+考虑缓存机制以减少API调用
+
+🎯 如何利用skills完成这个任务？
+
+每个功能独立成skill：一个skill只做一件事，方便迭代和复用。
+
+三层结构清晰分工：
+
+元数据：告诉Claude/开发者这个skill是什么、依赖什么
+
+指令：具体的代码逻辑或步骤说明
+
+资源：数据、模板、脚本等实际文件
+
+渐进式开发：先完成爬取 → 再完成分析 → 最后生成报告，每步都可独立测试。

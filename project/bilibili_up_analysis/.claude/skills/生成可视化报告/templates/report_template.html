@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B站 UP主视频数据分析报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f7fa; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: #333; }
+        .card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: center; }
+        .stat-item { padding: 10px; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #00a1d6; }
+        .stat-label { color: #666; font-size: 14px; }
+        .chart-container { height: 400px; width: 100%; }
+        .top-video { background: #f9f9f9; padding: 15px; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>B站 UP主视频数据分析报告</h1>
+        
+        <!-- 基础统计 -->
+        <div class="card">
+            <h2>基础数据概览</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">{{ stats.total_videos }}</div>
+                    <div class="stat-label">视频总数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ stats.total_views }}</div>
+                    <div class="stat-label">总播放量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ stats.avg_views }}</div>
+                    <div class="stat-label">平均播放量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ stats.max_views }}</div>
+                    <div class="stat-label">最高播放量</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 播放量最高视频 -->
+        <div class="card">
+            <h2>播放量最高的视频</h2>
+            <div class="top-video">
+                <h3><a href="https://www.bilibili.com/video/{{ stats.top_video.bvid }}" target="_blank">{{ stats.top_video.title }}</a></h3>
+                <p>播放量: {{ stats.top_video.play }} | 发布时间: {{ stats.top_video.created }}</p>
+                <p>{{ stats.top_video.description[:100] }}...</p>
+            </div>
+        </div>
+
+        <!-- 发布趋势图 -->
+        <div class="card">
+            <h2>视频发布趋势 (月度)</h2>
+            <div id="trendChart" class="chart-container"></div>
+        </div>
+
+        <!-- 词频统计 -->
+        <div class="card">
+            <h2>高频词统计 (Top 20)</h2>
+            <div id="wordChart" class="chart-container"></div>
+        </div>
+
+        <!-- 词频列表 -->
+        <div class="card">
+            <h2>词频详情</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>词语</th>
+                        <th>出现次数</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for word, count in top_words %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ word }}</td>
+                        <td>{{ count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 发布趋势图
+        var trendChart = echarts.init(document.getElementById('trendChart'));
+        var trendOption = {
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: {{ months|safe }} },
+            yAxis: { type: 'value' },
+            series: [{
+                data: {{ counts|safe }},
+                type: 'line',
+                smooth: true,
+                areaStyle: {},
+                itemStyle: { color: '#00a1d6' }
+            }]
+        };
+        trendChart.setOption(trendOption);
+
+        // 词频柱状图
+        var wordChart = echarts.init(document.getElementById('wordChart'));
+        var wordOption = {
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+            xAxis: { type: 'category', data: {{ words|safe }}[:20], axisLabel: { interval: 0, rotate: 30 } },
+            yAxis: { type: 'value' },
+            series: [{
+                data: {{ word_values|safe }}[:20],
+                type: 'bar',
+                itemStyle: { color: '#fb7299' }
+            }]
+        };
+        wordChart.setOption(wordOption);
+
+        window.addEventListener('resize', function() {
+            trendChart.resize();
+            wordChart.resize();
+        });
+    </script>
+</body>
+</html>
