@@ -207,7 +207,7 @@ def segment_video_with_ai(client, video_data, context_text):
     
     system_prompt = """
 你是一个专业的视频内容编辑。请根据提供的视频字幕内容，完成以下两个任务：
-1. 生成一段精炼的核心内容摘要（Core Summary），概括全视频的主旨（100字到200字）。
+1. 生成一段精炼的核心内容摘要（Core Summary），概括全视频的主旨（200字到500字）。
 2. 将视频划分为逻辑清晰的章节（Segments）。
 
 请严格按照以下 JSON 格式返回结果（不要包含 Markdown 代码块标记，直接返回 JSON）：
@@ -219,7 +219,7 @@ def segment_video_with_ai(client, video_data, context_text):
       "title": "章节标题（简练概括）",
       "start_time": "MM:SS",
       "end_time": "MM:SS",
-      "summary": "本章节的详细内容摘要（50字左右）",
+      "summary": "本章节的详细内容摘要（100字左右）",
       "key_quote": "本章节最精彩的一句原话（金句）",
       "key_quote_time": "MM:SS"
     }
